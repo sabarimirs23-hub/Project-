@@ -125,16 +125,53 @@ def evaluate(model_name):
     return matrix
 
 
-available = [name for name, path in MODEL_FILES.items() if os.path.exists(path)]
-if not available:
-    st.error(
-        "No trained model file was found. Run `python train_model.py` first "
-        "(and `python train_model.py cnn` for the CNN), then restart the app."
+@st.cache_resource(show_spinner=False)
+def train_default_ann():
+    """Train and save an ANN automatically when no model file is uploaded."""
+    (x_train, y_train), _ = tf.keras.datasets.mnist.load_data()
+    x_train = x_train.astype("float32") / 255.0
+
+    model = tf.keras.Sequential([
+        tf.keras.layers.Input(shape=(28, 28)),
+        tf.keras.layers.Flatten(),
+        tf.keras.layers.Dense(128, activation="relu"),
+        tf.keras.layers.Dropout(0.2),
+        tf.keras.layers.Dense(64, activation="relu"),
+        tf.keras.layers.Dense(10, activation="softmax"),
+    ])
+    model.compile(
+        optimizer="adam",
+        loss="sparse_categorical_crossentropy",
+        metrics=["accuracy"],
     )
-    st.stop()
+    model.fit(
+        x_train,
+        y_train,
+        epochs=3,
+        batch_size=128,
+        validation_split=0.1,
+        verbose=0,
+    )
+    model.save(MODEL_FILES["ANN"])
+    return model
+
+
+available = [name for name, path in MODEL_FILES.items() if os.path.exists(path)]
+
+if not available:
+    st.info(
+        "No saved model was found. The app is downloading MNIST and training "
+        "a starter ANN automatically. This may take a few minutes on the first launch."
+    )
+    with st.spinner("Training the handwritten-digit model..."):
+        model = train_default_ann()
+    available = ["ANN"]
+else:
+    model = None
 
 choice = st.sidebar.selectbox("Model", available)
-model = load_model(MODEL_FILES[choice])
+if model is None or choice != "ANN":
+    model = load_model(MODEL_FILES[choice])
 st.sidebar.caption("ANN = simple neural network. CNN = convolutional network (usually more accurate).")
 
 tab_draw, tab_upload, tab_random, tab_eval, tab_log, tab_about = st.tabs(
