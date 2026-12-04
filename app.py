@@ -115,7 +115,7 @@ def show_result(probabilities, source):
 
 
 @st.cache_data(show_spinner="Evaluating on the 10,000 test images...")
-def evaluate(model_name):
+def evaluate(model):
     """Return the 10 x 10 confusion matrix (rows = true digit, columns = predicted)."""
     model = load_model(MODEL_FILES[model_name])
     x_test, y_test = load_test_data()
@@ -152,7 +152,7 @@ def train_default_ann():
         validation_split=0.1,
         verbose=0,
     )
-    model.save(MODEL_FILES["ANN"])
+    return model
     return model
 
 
@@ -263,7 +263,7 @@ with tab_eval:
     if st.button("📊 Evaluate the model"):
         st.session_state.show_eval = True
     if st.session_state.get("show_eval"):
-        matrix = evaluate(choice)
+        matrix = evaluate(model)
         true_positive = np.diag(matrix).astype(float)
         precision = np.divide(true_positive, matrix.sum(axis=0), out=np.zeros(10), where=matrix.sum(axis=0) > 0)
         recall = np.divide(true_positive, matrix.sum(axis=1), out=np.zeros(10), where=matrix.sum(axis=1) > 0)
