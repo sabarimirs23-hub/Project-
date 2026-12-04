@@ -32,7 +32,7 @@ Every prediction shows the predicted digit, the model's confidence, the three mo
 
 ## Run locally
 
-Use Python 3.11 for compatibility with the pinned TensorFlow version. Run all commands in Command Prompt, PowerShell or Terminal (or the terminal of Visual Studio Code) inside the project folder.
+Use Python 3.11 for compatibility with TensorFlow 2.18.0. On Streamlit Community Cloud, open the app's Settings / Manage app menu, go to the Python version setting (usually under Advanced settings), select Python 3.11, save, and reboot or redeploy the app. Run all commands in Command Prompt, PowerShell or Terminal (or the terminal of Visual Studio Code) inside the project folder.
 
 ```bash
 python -m venv .venv
@@ -82,7 +82,7 @@ Streamlit will print a local URL, usually `http://localhost:8501`, and open it i
 4. Upload the `.keras` model files to the repository too. They are required by the deployed app.
 5. Open Streamlit Community Cloud at https://share.streamlit.io/ and sign in with GitHub.
 6. Select **Create app**, choose the repository and branch, and set the main file path to `app.py`.
-7. In the app's advanced settings, choose Python 3.11 if the option is shown, then deploy.
+7. In the app's settings, select Python 3.11, save the setting, and deploy.
 8. Wait for the build to finish and open the app URL.
 
 Do not upload your virtual environment or private credentials. On Streamlit Community Cloud the prediction log is temporary and is cleared when the app restarts. If deployment fails, inspect the build logs and check that all required files are in the repository root.
@@ -103,3 +103,10 @@ The model can make incorrect predictions. It was trained on MNIST examples and m
 ## Responsible use
 
 Use the app for learning and demonstration. Do not treat its output as proof of a person's identity, ability, or academic performance. MNIST was collected from writers in one country, so results may be less accurate for other handwriting styles.
+
+
+## Deployment troubleshooting
+
+If the build log says `No matching distribution found for tensorflow`, check that the app is configured to use Python 3.11. TensorFlow 2.18.0 does not provide wheels for every newer Python release. After changing the Python version, reboot/redeploy so Community Cloud rebuilds the environment.
+
+The repository must also contain the trained model file `digit_model.keras`. To create it, run `python train_model.py` locally and upload the resulting file to the same repository folder as `app.py`. The CNN model is optional.
